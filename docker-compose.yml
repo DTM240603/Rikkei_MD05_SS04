@@ -1,13 +1,14 @@
 services:
   backend:
     build: ./storex
-    image: storex-backend:v2
+    image: storex-backend:v3
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/storex_db
-      - SPRING_DATASOURCE_USERNAME=admin
-      - SPRING_DATASOURCE_PASSWORD=admin
+      # Giá trị lấy từ file .env, không hardcode trong compose
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOST}:5432/${DB_NAME}
+      - SPRING_DATASOURCE_USERNAME=${DB_USER}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASS}
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
     depends_on:
@@ -15,22 +16,25 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - storex-net
 
   postgres:
     image: postgres:13
-    ports:
-      - "5432:5432"
+    # Không mở port 5432 ra host: chỉ container trong storex-net mới truy cập được DB
     environment:
-      - POSTGRES_DB=storex_db
-      - POSTGRES_USER=admin
-      - POSTGRES_PASSWORD=admin
+      - POSTGRES_DB=${DB_NAME}
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASS}
     volumes:
-      - postgres_data:/var/lib/postgresql/data   # lưu dữ liệu bền vững
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d storex_db"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - storex-net
 
   redis:
     image: redis:alpine
@@ -39,6 +43,13 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - storex-net
+
+networks:
+  storex-net:
+    name: storex-net       # tên network cố định (không bị thêm tiền tố ss04_)
+    driver: bridge
 
 volumes:
-  postgres_data:               # named volume, không bị xóa khi docker compose down
+  postgres_data:

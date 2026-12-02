@@ -1,0 +1,5 @@
+# Biến môi trường chứa thông tin nhạy cảm
+.env
+
+# IDE
+.idea/
