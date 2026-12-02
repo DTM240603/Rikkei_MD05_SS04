@@ -3,7 +3,7 @@ services:
     build: ./storex
     image: storex-backend:v2
     ports:
-      - "8081:8080"            # host 8080 đang bận
+      - "8080:8080"
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/storex_db
       - SPRING_DATASOURCE_USERNAME=admin
@@ -12,14 +12,14 @@ services:
       - SPRING_DATA_REDIS_PORT=6379
     depends_on:
       postgres:
-        condition: service_healthy   # đợi DB sẵn sàng, không chỉ đợi container start
+        condition: service_healthy
       redis:
-        condition: service_healthy   # đợi Redis sẵn sàng
+        condition: service_healthy
 
   postgres:
     image: postgres:13
     ports:
-      - "5433:5432"            # host 5432 đang bận
+      - "5432:5432"
     environment:
       - POSTGRES_DB=storex_db
       - POSTGRES_USER=admin
